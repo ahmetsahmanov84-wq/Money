@@ -1,5 +1,5 @@
 // Service Worker: офлайн-работа после первой загрузки.
-const VERSION = 'mt-v2.2.1';
+const VERSION = 'mt-v2.3.0';
 const ASSETS = [
   './',
   './index.html',

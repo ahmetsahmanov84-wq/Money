@@ -1,8 +1,9 @@
 // Экран «Категории» (только расходы; вкладка «Доходы» убрана по решению пользователя 24.11.2026)
+// Суммы считаются за текущий месяц (решение пользователя 02.12.2026)
 import { db, STORES } from '../db.js';
 import { icon, logo } from '../icons.js';
 import { EXPENSE_CATEGORIES } from '../categories.js';
-import { money, dayRange, financialDay, pct } from '../format.js';
+import { money, monthRange, financialDay, pct } from '../format.js';
 import { esc } from '../ui.js';
 import { expenseForm, categoryForm, deleteCategory } from '../forms.js';
 import { toast } from '../ui.js';
@@ -13,7 +14,7 @@ function expenseRow(c, spent = 0, limit = 0, share = '0%') {
   const over = limit > 0 && spent > limit;
   return `<li><button class="crow" data-cat="${c.id}">
     <span class="op-ico">${icon(c.icon)}</span>
-    <span class="op-main"><div class="op-title">${esc(c.name)}</div><div class="op-sub${over ? ' over' : ''}">${limit ? `Лимит ${money(limit)}` : 'Лимит не задан'}${over ? ' · превышен' : ''}</div></span>
+    <span class="op-main"><div class="op-title">${esc(c.name)}</div><div class="op-sub${over ? ' over' : ''}">${limit ? `Лимит ${money(limit)}${over ? ' · превышен' : ` · осталось ${money(Math.round((limit - spent) * 100) / 100)}`}` : 'Лимит не задан'}</div></span>
     <span class="op-amt neg">${money(spent, '-')}</span>
     <span class="pct">${share}</span>
     ${editMode ? `<span class="crow-del" aria-label="Удалить">${icon('trash')}</span>` : `<span class="op-chev">${icon('chevR')}</span>`}
@@ -67,8 +68,8 @@ export const categories = {
   async refresh(host) {
     const list = host.querySelector('[data-list]');
     if (!list || !host.querySelector('.categories')) return;
-    // Период — текущий финансовый день; месячные итоги — во вкладке «Аналитика»
-    const [from, to] = dayRange(financialDay());
+    // Период — текущий месяц: траты копятся с 1-го числа, лимит категории месячный
+    const [from, to] = monthRange(financialDay());
     const ops = await db.range(STORES.operations, 'ts', from, to);
     const limits = await db.all(STORES.limits);
     const limitOf = id => (limits.find(l => l.id === id) || {}).amount || 0;

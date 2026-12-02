@@ -2,7 +2,7 @@
 import { db, STORES } from '../db.js';
 import { icon, logo } from '../icons.js';
 import { opIcon } from '../categories.js';
-import { money, longDate, relativeStamp, dayRange, addDays, financialDay, sameDay, origLabel } from '../format.js';
+import { money, longDate, relativeStamp, dayRange, monthRange, addDays, financialDay, sameDay, origLabel } from '../format.js';
 import { esc, fitText } from '../ui.js';
 import { incomeForm, expenseForm, transferForm, debtForm, openOperation, allOperationsSheet } from '../forms.js';
 
@@ -96,7 +96,10 @@ export const home = {
     if (!$('[data-date]')) return;
     if (sameDay(state.day, financialDay())) state.followToday = true;
     $('[data-date]').textContent = longDate(state.day);
-    const [from, to] = dayRange(state.day);
+    // Итоги накапливаются с 1-го числа месяца по выбранный день включительно;
+    // с нового месяца счёт начинается заново
+    const [from] = monthRange(state.day);
+    const [, to] = dayRange(state.day);
     const ops = (await db.range(STORES.operations, 'ts', from, to))
       .filter(o => o.type === 'income' || o.type === 'expense')
       .sort((a, b) => b.ts - a.ts);
