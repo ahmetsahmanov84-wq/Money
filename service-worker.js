@@ -1,5 +1,5 @@
 // Service Worker: офлайн-работа после первой загрузки.
-const VERSION = 'mt-v2.3.0';
+const VERSION = 'mt-v2.3.1';
 const ASSETS = [
   './',
   './index.html',
@@ -37,7 +37,8 @@ const ASSETS = [
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  // cache: 'reload' — берём свежие файлы с сервера, минуя HTTP-кэш браузера
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {

@@ -158,6 +158,14 @@ addEventListener('orientationchange', () => setTimeout(fitStandalone, 300));
 // Офлайн-режим
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('service-worker.js').catch(err => console.warn('SW:', err));
+    navigator.serviceWorker.register('service-worker.js', { updateViaCache: 'none' }).then(reg => {
+      // Проверяем обновление при каждом возврате в приложение
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+    }).catch(err => console.warn('SW:', err));
+    // Новая версия установилась — один раз перезагружаем страницу, данные в IndexedDB не трогаются
+    if (navigator.serviceWorker.controller) {
+      let reloaded = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => { if (!reloaded) { reloaded = true; location.reload(); } });
+    }
   });
 }
